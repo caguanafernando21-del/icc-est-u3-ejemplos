@@ -1,0 +1,1381 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pesadilla en Fazbear's Fright - FNAF Horror</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Creepster&family=Share+Tech+Mono&display=swap');
+
+        * {
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #030303;
+            color: #e2e8f0;
+            font-family: 'Share Tech Mono', monospace;
+            overflow: hidden;
+        }
+
+        .horror-title {
+            font-family: 'Creepster', cursive;
+            letter-spacing: 3px;
+        }
+
+        /* Efecto CRT y Scanlines */
+        .crt-overlay {
+            background: linear-gradient(
+                rgba(18, 16, 16, 0) 50%, 
+                rgba(0, 0, 0, 0.35) 50%
+            ), linear-gradient(
+                90deg,
+                rgba(255, 0, 0, 0.04),
+                rgba(0, 255, 0, 0.02),
+                rgba(0, 0, 255, 0.04)
+            );
+            background-size: 100% 3px, 6px 100%;
+            pointer-events: none;
+        }
+
+        .vignette {
+            box-shadow: inset 0 0 110px rgba(0, 0, 0, 0.95);
+            pointer-events: none;
+        }
+
+        /* Animación de sacudida para Jumpscare */
+        @keyframes violentShake {
+            0% { transform: translate(0, 0) rotate(0deg) scale(1.05); }
+            10% { transform: translate(-18px, -12px) rotate(-3deg) scale(1.12); }
+            20% { transform: translate(16px, 14px) rotate(3deg) scale(1.08); }
+            30% { transform: translate(-20px, 8px) rotate(-2deg) scale(1.15); }
+            40% { transform: translate(18px, -14px) rotate(4deg) scale(1.1); }
+            50% { transform: translate(-12px, 16px) rotate(-4deg) scale(1.18); }
+            60% { transform: translate(20px, -8px) rotate(2deg) scale(1.12); }
+            70% { transform: translate(-16px, -14px) rotate(-3deg) scale(1.15); }
+            80% { transform: translate(14px, 12px) rotate(3deg) scale(1.08); }
+            90% { transform: translate(-10px, -6px) rotate(-1deg) scale(1.14); }
+            100% { transform: translate(0, 0) rotate(0deg) scale(1.1); }
+        }
+
+        .jumpscare-active {
+            animation: violentShake 0.12s infinite;
+        }
+
+        @keyframes pulseRed {
+            0%, 100% { opacity: 1; text-shadow: 0 0 10px #ef4444; }
+            50% { opacity: 0.4; text-shadow: none; }
+        }
+
+        .danger-blink {
+            animation: pulseRed 0.8s infinite;
+        }
+
+        /* Botones industriales */
+        .panel-btn {
+            transition: all 0.08s ease;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 4px 6px rgba(0,0,0,0.8);
+        }
+        .panel-btn:active {
+            transform: scale(0.95);
+        }
+
+        /* Scrollbar oculto */
+        ::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+</head>
+<body class="relative w-screen h-screen flex flex-col justify-between bg-black">
+
+    <!-- PANTALLA DE INICIO -->
+    <div id="start-screen" class="absolute inset-0 z-50 flex flex-col items-center justify-center bg-black/95 p-6 text-center">
+        <div class="crt-overlay absolute inset-0"></div>
+        <div class="max-w-xl w-full border border-red-900/60 bg-zinc-950/90 p-6 sm:p-8 rounded-xl shadow-[0_0_50px_rgba(185,28,28,0.25)] relative z-10">
+            <p class="text-xs sm:text-sm text-red-500 tracking-widest uppercase mb-2">Turno Nocturno • 12:00 AM - 6:00 AM</p>
+            <h1 class="horror-title text-4xl sm:text-6xl text-red-600 mb-4 drop-shadow-[0_2px_10px_rgba(220,38,38,0.8)]">
+                PESADILLA EN FAZBEAR'S
+            </h1>
+            <p class="text-zinc-400 text-xs sm:text-sm mb-6 leading-relaxed">
+                Sobrevive hasta las <span class="text-white font-bold">6:00 AM</span>. Vigila las cámaras, cierra las puertas blindadas y sella el ducto central cuando escuches ruidos metálicos. ¡No gastes toda la energía o quedarás a oscuras!
+            </p>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-left text-xs bg-black/70 p-3 rounded-lg border border-zinc-800 mb-6">
+                <div class="p-2 border-b sm:border-b-0 sm:border-r border-zinc-800">
+                    <span class="text-red-400 font-bold block">🐻 IGNITED BEAR</span>
+                    <span class="text-zinc-400">Viene por la izquierda (CAM 03). Usa luz y puerta izq.</span>
+                </div>
+                <div class="p-2 border-b sm:border-b-0 sm:border-r border-zinc-800">
+                    <span class="text-amber-400 font-bold block">🦊 NIGHTMARE FOX</span>
+                    <span class="text-zinc-400">Muy rápido por la derecha (CAM 04). Golpea la puerta.</span>
+                </div>
+                <div class="p-2">
+                    <span class="text-emerald-400 font-bold block">🎭 EL ACECHADOR</span>
+                    <span class="text-zinc-400">Se arrastra por el ducto (CAM 06). Sella la ventilación.</span>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-3 justify-center">
+                <button onclick="startGame(1)" class="px-6 py-3 bg-red-800 hover:bg-red-700 text-white font-bold rounded-lg border border-red-500 shadow-[0_0_20px_rgba(220,38,38,0.5)] transition cursor-pointer text-base sm:text-lg">
+                    ▶ INICIAR NOCHE 1
+                </button>
+                <button onclick="startGame(2)" class="px-6 py-3 bg-zinc-900 hover:bg-zinc-800 text-red-400 font-bold rounded-lg border border-red-900 transition cursor-pointer text-sm sm:text-base">
+                    ☠ MODO PESADILLA
+                </button>
+            </div>
+            <p class="text-[11px] text-zinc-500 mt-4">🎧 Recomendado jugar con sonido activado • Controles táctiles o teclado (A, D, Q, E, F, Espacio)</p>
+        </div>
+    </div>
+
+    <!-- LIENZO PRINCIPAL DEL JUEGO (OFICINA Y CÁMARAS) -->
+    <div id="game-container" class="relative w-full h-full flex items-center justify-center overflow-hidden">
+        <canvas id="gameCanvas" class="w-full h-full block"></canvas>
+
+        <!-- CAPA DE EFECTOS VISUALES -->
+        <div class="crt-overlay absolute inset-0"></div>
+        <div class="vignette absolute inset-0"></div>
+
+        <!-- HUD SUPERIOR: RELOJ, NOCHE Y ALERTA -->
+        <div class="absolute top-3 left-3 right-3 flex justify-between items-start pointer-events-none z-20">
+            <div class="bg-black/75 border border-zinc-800 px-3 py-2 rounded-lg backdrop-blur-sm">
+                <div id="hud-mode" class="text-[11px] text-zinc-400 uppercase tracking-widest">OFICINA DE SEGURIDAD</div>
+                <div id="hud-warning" class="text-xs sm:text-sm text-red-500 font-bold hidden danger-blink">
+                    ⚠ BRECHA DE SEGURIDAD DETECTADA
+                </div>
+            </div>
+
+            <div class="text-right bg-black/75 border border-zinc-800 px-4 py-2 rounded-lg backdrop-blur-sm">
+                <div id="hud-time" class="text-2xl sm:text-4xl font-bold text-white tracking-wider">12:00 AM</div>
+                <div id="hud-night" class="text-xs sm:text-sm text-red-400 font-bold">NOCHE 1</div>
+            </div>
+        </div>
+
+        <!-- MAPA INTERACTIVO DE CÁMARAS (SOLO VISIBLE CON MONITOR ABIERTO) -->
+        <div id="camera-ui" class="hidden absolute inset-0 z-20 pointer-events-none flex flex-col justify-between p-3 sm:p-5">
+            <div class="mt-14 sm:mt-16 flex justify-between items-start">
+                <div class="bg-black/80 border border-emerald-500/40 px-3 py-1.5 rounded text-emerald-400 text-xs sm:text-sm flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-red-600 animate-ping"></span>
+                    <span id="cam-label">CAM 01 - ESCENARIO PRINCIPAL</span>
+                </div>
+
+                <!-- BOTÓN SEÑUELO DE AUDIO -->
+                <button id="audio-lure-btn" onclick="triggerAudioLure()" class="pointer-events-auto px-3 py-2 bg-amber-950/90 hover:bg-amber-900 border border-amber-500 text-amber-300 text-xs sm:text-sm font-bold rounded-lg shadow-lg cursor-pointer transition">
+                    🔊 REPRODUCIR AUDIO (DISTRACCIÓN)
+                </button>
+            </div>
+
+            <!-- MINIMAPA DE CÁMARAS EN LA ESQUINA INFERIOR DERECHA -->
+            <div class="self-end mb-20 sm:mb-24 bg-black/85 border border-zinc-700 p-2.5 sm:p-3 rounded-xl pointer-events-auto shadow-2xl w-64 sm:w-72">
+                <div class="text-[10px] text-zinc-400 uppercase tracking-wider mb-2 flex justify-between">
+                    <span>SISTEMA CCTV</span>
+                    <span class="text-emerald-400">SEÑAL ACTIVA</span>
+                </div>
+                <div class="grid grid-cols-3 gap-1.5">
+                    <button onclick="selectCamera(1)" id="btn-cam-1" class="cam-btn p-2 text-xs font-bold rounded border border-emerald-500 bg-emerald-950/80 text-emerald-300 cursor-pointer">
+                        CAM 01<br><span class="text-[9px] font-normal">Escenario</span>
+                    </button>
+                    <button onclick="selectCamera(2)" id="btn-cam-2" class="cam-btn p-2 text-xs font-bold rounded border border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-zinc-500 cursor-pointer">
+                        CAM 02<br><span class="text-[9px] font-normal">Comedor</span>
+                    </button>
+                    <button onclick="selectCamera(5)" id="btn-cam-5" class="cam-btn p-2 text-xs font-bold rounded border border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-zinc-500 cursor-pointer">
+                        CAM 05<br><span class="text-[9px] font-normal">Almacén</span>
+                    </button>
+                    <button onclick="selectCamera(3)" id="btn-cam-3" class="cam-btn p-2 text-xs font-bold rounded border border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-zinc-500 cursor-pointer">
+                        CAM 03<br><span class="text-[9px] font-normal">Pasillo Izq</span>
+                    </button>
+                    <button onclick="selectCamera(6)" id="btn-cam-6" class="cam-btn p-2 text-xs font-bold rounded border border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-zinc-500 cursor-pointer">
+                        CAM 06<br><span class="text-[9px] font-normal">Ducto Aire</span>
+                    </button>
+                    <button onclick="selectCamera(4)" id="btn-cam-4" class="cam-btn p-2 text-xs font-bold rounded border border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-zinc-500 cursor-pointer">
+                        CAM 04<br><span class="text-[9px] font-normal">Pasillo Der</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- CONTROLES INFERIORES DE LA OFICINA -->
+        <div class="absolute bottom-3 left-3 right-3 z-30 flex flex-wrap items-end justify-between gap-2 pointer-events-none">
+            
+            <!-- BATERÍA Y MEDIDOR DE USO -->
+            <div class="bg-black/85 border border-zinc-800 px-3 py-2 rounded-xl backdrop-blur-sm pointer-events-auto min-w-[155px] sm:min-w-[190px]">
+                <div class="flex items-baseline justify-between">
+                    <span class="text-xs text-zinc-400">ENERGÍA:</span>
+                    <span id="power-text" class="text-lg sm:text-2xl font-bold text-emerald-400">100%</span>
+                </div>
+                <div class="w-full h-2 bg-zinc-900 rounded-full overflow-hidden my-1 border border-zinc-700">
+                    <div id="power-bar" class="h-full bg-emerald-500 transition-all duration-300" style="width: 100%"></div>
+                </div>
+                <div class="flex items-center gap-1.5 mt-1">
+                    <span class="text-[11px] text-zinc-400">USO:</span>
+                    <div id="usage-bars" class="flex gap-1">
+                        <span class="w-3 h-3 rounded-sm bg-emerald-500"></span>
+                        <span class="w-3 h-3 rounded-sm bg-zinc-800"></span>
+                        <span class="w-3 h-3 rounded-sm bg-zinc-800"></span>
+                        <span class="w-3 h-3 rounded-sm bg-zinc-800"></span>
+                        <span class="w-3 h-3 rounded-sm bg-zinc-800"></span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- BOTONES DE PUERTAS, LUZ, DUCTO Y MONITOR -->
+            <div class="flex flex-wrap items-center justify-center gap-1.5 sm:gap-2.5 pointer-events-auto mx-auto">
+                <!-- CONTROLES IZQUIERDOS -->
+                <div class="flex gap-1 bg-zinc-950/90 p-1.5 rounded-xl border border-zinc-800">
+                    <button id="btn-left-door" onclick="toggleDoor('left')" class="panel-btn px-2.5 py-2 sm:px-3 sm:py-2.5 rounded-lg bg-zinc-800 text-zinc-200 border border-zinc-600 text-xs font-bold cursor-pointer">
+                        🚪 PUERTA IZQ <span class="hidden sm:inline text-[10px] text-zinc-400">[A]</span>
+                    </button>
+                    <button id="btn-left-light" onclick="toggleLight('left')" class="panel-btn px-2.5 py-2 sm:px-3 sm:py-2.5 rounded-lg bg-zinc-800 text-zinc-200 border border-zinc-600 text-xs font-bold cursor-pointer">
+                        🔦 LUZ IZQ <span class="hidden sm:inline text-[10px] text-zinc-400">[Q]</span>
+                    </button>
+                </div>
+
+                <!-- CONTROLES CENTRALES (DUCTO Y MONITOR) -->
+                <div class="flex gap-1.5 bg-zinc-950/90 p-1.5 rounded-xl border border-zinc-800">
+                    <button id="btn-vent-seal" onclick="toggleVent()" class="panel-btn px-2.5 py-2 sm:px-3 sm:py-2.5 rounded-lg bg-zinc-800 text-zinc-200 border border-zinc-600 text-xs font-bold cursor-pointer">
+                        🛡 SELLAR DUCTO <span class="hidden sm:inline text-[10px] text-zinc-400">[F]</span>
+                    </button>
+                    <button id="btn-monitor" onclick="toggleMonitor()" class="panel-btn px-4 py-2 sm:px-6 sm:py-2.5 rounded-lg bg-emerald-950 hover:bg-emerald-900 text-emerald-300 border border-emerald-500 text-xs sm:text-sm font-bold cursor-pointer shadow-[0_0_15px_rgba(16,185,129,0.25)]">
+                        📺 CÁMARAS <span class="hidden sm:inline text-[10px] text-emerald-400">[ESPACIO]</span>
+                    </button>
+                </div>
+
+                <!-- CONTROLES DERECHOS -->
+                <div class="flex gap-1 bg-zinc-950/90 p-1.5 rounded-xl border border-zinc-800">
+                    <button id="btn-right-light" onclick="toggleLight('right')" class="panel-btn px-2.5 py-2 sm:px-3 sm:py-2.5 rounded-lg bg-zinc-800 text-zinc-200 border border-zinc-600 text-xs font-bold cursor-pointer">
+                        🔦 LUZ DER <span class="hidden sm:inline text-[10px] text-zinc-400">[E]</span>
+                    </button>
+                    <button id="btn-right-door" onclick="toggleDoor('right')" class="panel-btn px-2.5 py-2 sm:px-3 sm:py-2.5 rounded-lg bg-zinc-800 text-zinc-200 border border-zinc-600 text-xs font-bold cursor-pointer">
+                        🚪 PUERTA DER <span class="hidden sm:inline text-[10px] text-zinc-400">[D]</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- PANTALLA DE GAME OVER / JUMPSCARE -->
+    <div id="gameover-screen" class="hidden absolute inset-0 z-50 flex flex-col items-center justify-center bg-black/95 p-6 text-center">
+        <div class="crt-overlay absolute inset-0"></div>
+        <div class="relative z-10 max-w-md w-full border-2 border-red-700 bg-zinc-950 p-8 rounded-2xl shadow-[0_0_80px_rgba(220,38,38,0.6)]">
+            <h2 class="horror-title text-5xl sm:text-6xl text-red-600 mb-2">FIN DEL JUEGO</h2>
+            <p id="death-reason" class="text-red-400 text-sm sm:text-base font-bold uppercase tracking-wider mb-6">
+                TE ATRAPARON EN LA OSCURIDAD
+            </p>
+            <button onclick="resetToMenu()" class="w-full py-3 bg-red-700 hover:bg-red-600 text-white font-bold rounded-xl border border-red-400 transition cursor-pointer">
+                ↻ INTENTAR DE NUEVO
+            </button>
+        </div>
+    </div>
+
+    <!-- PANTALLA DE VICTORIA (6:00 AM) -->
+    <div id="victory-screen" class="hidden absolute inset-0 z-50 flex flex-col items-center justify-center bg-black/95 p-6 text-center">
+        <div class="crt-overlay absolute inset-0"></div>
+        <div class="relative z-10 max-w-md w-full border-2 border-emerald-500 bg-zinc-950 p-8 rounded-2xl shadow-[0_0_80px_rgba(16,185,129,0.4)]">
+            <div class="text-5xl sm:text-7xl font-bold text-white mb-2 tracking-widest">6:00 AM</div>
+            <h2 class="horror-title text-4xl sm:text-5xl text-emerald-400 mb-4">¡SOBREVIVISTE!</h2>
+            <p class="text-zinc-300 text-sm mb-6">
+                Lograste completar tu turno nocturno en Fazbear's Fright sin ser atrapado.
+            </p>
+            <button onclick="resetToMenu()" class="w-full py-3 bg-emerald-700 hover:bg-emerald-600 text-white font-bold rounded-xl border border-emerald-400 transition cursor-pointer">
+                VOLVER AL MENÚ PRINCIPAL
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * MOTOR DE AUDIO PROCEDURAL (WEB AUDIO API)
+         * Genera todos los sonidos de terror sin archivos externos
+         */
+        class HorrorAudioEngine {
+            constructor() {
+                this.ctx = null;
+                this.ambientOsc = null;
+                this.ambientGain = null;
+                this.isMuted = false;
+            }
+
+            init() {
+                if (!this.ctx) {
+                    const AudioContext = window.AudioContext || window.webkitAudioContext;
+                    this.ctx = new AudioContext();
+                }
+                if (this.ctx.state === 'suspended') {
+                    this.ctx.resume();
+                }
+                this.startAmbientDrone();
+            }
+
+            startAmbientDrone() {
+                if (!this.ctx || this.ambientOsc) return;
+                this.ambientOsc = this.ctx.createOscillator();
+                this.ambientGain = this.ctx.createGain();
+                const filter = this.ctx.createBiquadFilter();
+
+                this.ambientOsc.type = 'sawtooth';
+                this.ambientOsc.frequency.value = 42; // Zumbido eléctrico grave
+                filter.type = 'lowpass';
+                filter.frequency.value = 110;
+
+                this.ambientGain.gain.value = 0.08;
+
+                this.ambientOsc.connect(filter);
+                filter.connect(this.ambientGain);
+                this.ambientGain.connect(this.ctx.destination);
+                this.ambientOsc.start();
+            }
+
+            stopAmbient() {
+                if (this.ambientOsc) {
+                    try { this.ambientOsc.stop(); } catch (e) {}
+                    this.ambientOsc = null;
+                }
+            }
+
+            playDoorSlam() {
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(140, now);
+                osc.frequency.exponentialRampToValueAtTime(28, now + 0.25);
+
+                gain.gain.setValueAtTime(0.45, now);
+                gain.gain.exponentialRampToValueAtTime(0.01, now + 0.28);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.3);
+            }
+
+            playLightClick() {
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'square';
+                osc.frequency.setValueAtTime(900, now);
+                osc.frequency.exponentialRampToValueAtTime(300, now + 0.05);
+
+                gain.gain.setValueAtTime(0.12, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.06);
+            }
+
+            playCameraBlip() {
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(620, now);
+                osc.frequency.setValueAtTime(840, now + 0.04);
+
+                gain.gain.setValueAtTime(0.15, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.1);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.11);
+            }
+
+            playFootsteps() {
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                for (let i = 0; i < 3; i++) {
+                    const t = now + i * 0.22;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(75, t);
+                    osc.frequency.exponentialRampToValueAtTime(22, t + 0.14);
+
+                    gain.gain.setValueAtTime(0.25, t);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.15);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(t);
+                    osc.stop(t + 0.16);
+                }
+            }
+
+            playVentClang() {
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(240, now);
+                osc.frequency.exponentialRampToValueAtTime(95, now + 0.35);
+
+                gain.gain.setValueAtTime(0.28, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 0.38);
+            }
+
+            playAudioLure() {
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                const notes = [523.25, 659.25, 783.99, 523.25];
+                notes.forEach((freq, idx) => {
+                    const t = now + idx * 0.14;
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(freq, t);
+                    gain.gain.setValueAtTime(0.18, t);
+                    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.13);
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(t);
+                    osc.stop(t + 0.14);
+                });
+            }
+
+            playPowerOut() {
+                if (!this.ctx) return;
+                this.stopAmbient();
+                const now = this.ctx.currentTime;
+                const osc = this.ctx.createOscillator();
+                const gain = this.ctx.createGain();
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(180, now);
+                osc.frequency.exponentialRampToValueAtTime(25, now + 1.4);
+
+                gain.gain.setValueAtTime(0.35, now);
+                gain.gain.exponentialRampToValueAtTime(0.001, now + 1.5);
+
+                osc.connect(gain);
+                gain.connect(this.ctx.destination);
+                osc.start(now);
+                osc.stop(now + 1.55);
+            }
+
+            playJumpscare() {
+                if (!this.ctx) return;
+                const now = this.ctx.currentTime;
+                // Grito metálico distorsionado multi-oscilador
+                const freqs = [110, 147, 233, 311, 466, 622];
+                freqs.forEach((f, idx) => {
+                    const osc = this.ctx.createOscillator();
+                    const gain = this.ctx.createGain();
+                    osc.type = idx % 2 === 0 ? 'sawtooth' : 'square';
+                    osc.frequency.setValueAtTime(f, now);
+                    osc.frequency.linearRampToValueAtTime(f * 2.4, now + 0.15);
+                    osc.frequency.linearRampToValueAtTime(f * 0.85, now + 0.9);
+
+                    gain.gain.setValueAtTime(0.28, now);
+                    gain.gain.exponentialRampToValueAtTime(0.01, now + 1.2);
+
+                    osc.connect(gain);
+                    gain.connect(this.ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 1.25);
+                });
+            }
+        }
+
+        const audio = new HorrorAudioEngine();
+
+        /**
+         * ESTADO GLOBAL DEL JUEGO
+         */
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let gameState = {
+            active: false,
+            night: 1,
+            timeMinutes: 0, // 0 a 360 (12:00 AM a 6:00 AM)
+            power: 100,
+            powerOut: false,
+            powerOutTimer: 0,
+            leftDoor: false,
+            rightDoor: false,
+            leftLight: false,
+            rightLight: false,
+            ventSealed: false,
+            monitorOpen: false,
+            currentCam: 1,
+            fanAngle: 0,
+            flickerAlpha: 0,
+            jumpscare: null, // null | 'bear' | 'fox' | 'stalker'
+            jumpscareTimer: 0,
+            lureCooldown: 0,
+            // Posiciones y estados de los animatrónicos
+            animatronics: {
+                bear: {
+                    name: 'Ignited Bear',
+                    cam: 1, // Ruta: 1 -> 2 -> 3 -> 'leftDoor'
+                    progress: 0,
+                    aggression: 3.2
+                },
+                fox: {
+                    name: 'Nightmare Fox',
+                    cam: 1, // Ruta: 1 -> 2 -> 4 -> 'rightDoor'
+                    progress: 0,
+                    aggression: 3.8
+                },
+                stalker: {
+                    name: 'El Acechador',
+                    cam: 5, // Ruta: 5 -> 6 -> 'vent'
+                    progress: 0,
+                    aggression: 2.9
+                }
+            }
+        };
+
+        const cameraNames = {
+            1: 'CAM 01 - ESCENARIO PRINCIPAL',
+            2: 'CAM 02 - COMEDOR ABANDONADO',
+            3: 'CAM 03 - PASILLO OESTE (IZQ)',
+            4: 'CAM 04 - PASILLO ESTE (DER)',
+            5: 'CAM 05 - ALMACÉN DE PIEZAS',
+            6: 'CAM 06 - DUCTO DE VENTILACIÓN'
+        };
+
+        let lastTimestamp = 0;
+        let animationFrameId = null;
+
+        function resizeCanvas() {
+            canvas.width = window.innerWidth;
+            canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resizeCanvas);
+        resizeCanvas();
+
+        /**
+         * INICIO Y REINICIO DE PARTIDA
+         */
+        function startGame(nightLevel) {
+            audio.init();
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('gameover-screen').classList.add('hidden');
+            document.getElementById('victory-screen').classList.add('hidden');
+            document.getElementById('game-container').classList.remove('jumpscare-active');
+
+            const mult = nightLevel === 2 ? 1.55 : 1.0;
+
+            gameState = {
+                active: true,
+                night: nightLevel,
+                timeMinutes: 0,
+                power: 100,
+                powerOut: false,
+                powerOutTimer: 0,
+                leftDoor: false,
+                rightDoor: false,
+                leftLight: false,
+                rightLight: false,
+                ventSealed: false,
+                monitorOpen: false,
+                currentCam: 1,
+                fanAngle: 0,
+                flickerAlpha: 0,
+                jumpscare: null,
+                jumpscareTimer: 0,
+                lureCooldown: 0,
+                animatronics: {
+                    bear: { name: 'Ignited Bear', cam: 1, progress: 0, aggression: 3.0 * mult },
+                    fox: { name: 'Nightmare Fox', cam: 1, progress: 0, aggression: 3.5 * mult },
+                    stalker: { name: 'El Acechador', cam: 5, progress: 0, aggression: 2.8 * mult }
+                }
+            };
+
+            document.getElementById('hud-night').innerText = nightLevel === 2 ? 'NOCHE PESADILLA' : 'NOCHE 1';
+            updateUIButtons();
+            lastTimestamp = performance.now();
+            if (animationFrameId) cancelAnimationFrame(animationFrameId);
+            animationFrameId = requestAnimationFrame(gameLoop);
+        }
+
+        function resetToMenu() {
+            audio.stopAmbient();
+            gameState.active = false;
+            document.getElementById('gameover-screen').classList.add('hidden');
+            document.getElementById('victory-screen').classList.add('hidden');
+            document.getElementById('start-screen').classList.remove('hidden');
+        }
+
+        /**
+         * CONTROLES DE PUERTAS, LUCES, DUCTO Y CÁMARAS
+         */
+        function toggleDoor(side) {
+            if (!gameState.active || gameState.powerOut || gameState.jumpscare) return;
+            if (gameState.monitorOpen) toggleMonitor(); // Cierra monitor al operar puertas
+
+            if (side === 'left') {
+                gameState.leftDoor = !gameState.leftDoor;
+                audio.playDoorSlam();
+            } else {
+                gameState.rightDoor = !gameState.rightDoor;
+                audio.playDoorSlam();
+            }
+            updateUIButtons();
+        }
+
+        function toggleLight(side) {
+            if (!gameState.active || gameState.powerOut || gameState.jumpscare) return;
+            if (gameState.monitorOpen) toggleMonitor();
+
+            if (side === 'left') {
+                gameState.leftLight = !gameState.leftLight;
+                if (gameState.leftLight) gameState.rightLight = false;
+            } else {
+                gameState.rightLight = !gameState.rightLight;
+                if (gameState.rightLight) gameState.leftLight = false;
+            }
+            audio.playLightClick();
+            updateUIButtons();
+        }
+
+        function toggleVent() {
+            if (!gameState.active || gameState.powerOut || gameState.jumpscare) return;
+            if (gameState.monitorOpen) toggleMonitor();
+
+            gameState.ventSealed = !gameState.ventSealed;
+            audio.playDoorSlam();
+            updateUIButtons();
+        }
+
+        function toggleMonitor() {
+            if (!gameState.active || gameState.powerOut || gameState.jumpscare) return;
+            gameState.monitorOpen = !gameState.monitorOpen;
+            if (gameState.monitorOpen) {
+                gameState.leftLight = false;
+                gameState.rightLight = false;
+            }
+            audio.playCameraBlip();
+            updateUIButtons();
+        }
+
+        function selectCamera(camId) {
+            if (!gameState.monitorOpen) return;
+            gameState.currentCam = camId;
+            audio.playCameraBlip();
+            updateUIButtons();
+        }
+
+        function triggerAudioLure() {
+            if (!gameState.monitorOpen || gameState.lureCooldown > 0 || gameState.powerOut) return;
+            audio.playAudioLure();
+            gameState.lureCooldown = 8; // 8 segundos de enfriamiento
+            gameState.power = Math.max(0, gameState.power - 2);
+
+            // Retrocede a los animatrónicos cercanos a la cámara actual
+            const { bear, fox, stalker } = gameState.animatronics;
+            if (bear.cam === gameState.currentCam || bear.cam === 'leftDoor') {
+                bear.cam = 1;
+                bear.progress = 0;
+            }
+            if (fox.cam === gameState.currentCam || fox.cam === 'rightDoor') {
+                fox.cam = 2;
+                fox.progress = 0;
+            }
+            if (stalker.cam === gameState.currentCam || stalker.cam === 'vent') {
+                stalker.cam = 5;
+                stalker.progress = 0;
+            }
+            updateUIButtons();
+        }
+
+        // Atajos de teclado
+        window.addEventListener('keydown', (e) => {
+            if (!gameState.active) return;
+            const key = e.key.toLowerCase();
+            if (key === 'a') toggleDoor('left');
+            if (key === 'd') toggleDoor('right');
+            if (key === 'q') toggleLight('left');
+            if (key === 'e') toggleLight('right');
+            if (key === 'f') toggleVent();
+            if (key === ' ' || key === 's') {
+                e.preventDefault();
+                toggleMonitor();
+            }
+        });
+
+        function updateUIButtons() {
+            // Botón Puerta Izquierda
+            const btnLD = document.getElementById('btn-left-door');
+            btnLD.className = gameState.leftDoor
+                ? 'panel-btn px-2.5 py-2 sm:px-3 sm:py-2.5 rounded-lg bg-red-800 text-white border border-red-400 text-xs font-bold cursor-pointer shadow-[0_0_12px_rgba(220,38,38,0.7)]'
+                : 'panel-btn px-2.5 py-2 sm:px-3 sm:py-2.5 rounded-lg bg-zinc-800 text-zinc-200 border border-zinc-600 text-xs font-bold cursor-pointer';
+
+            // Botón Luz Izquierda
+            const btnLL = document.getElementById('btn-left-light');
+            btnLL.className = gameState.leftLight
+                ? 'panel-btn px-2.5 py-2 sm:px-3 sm:py-2.5 rounded-lg bg-amber-600 text-white border border-amber-300 text-xs font-bold cursor-pointer shadow-[0_0_12px_rgba(245,158,11,0.7)]'
+                : 'panel-btn px-2.5 py-2 sm:px-3 sm:py-2.5 rounded-lg bg-zinc-800 text-zinc-200 border border-zinc-600 text-xs font-bold cursor-pointer';
+
+            // Botón Puerta Derecha
+            const btnRD = document.getElementById('btn-right-door');
+            btnRD.className = gameState.rightDoor
+                ? 'panel-btn px-2.5 py-2 sm:px-3 sm:py-2.5 rounded-lg bg-red-800 text-white border border-red-400 text-xs font-bold cursor-pointer shadow-[0_0_12px_rgba(220,38,38,0.7)]'
+                : 'panel-btn px-2.5 py-2 sm:px-3 sm:py-2.5 rounded-lg bg-zinc-800 text-zinc-200 border border-zinc-600 text-xs font-bold cursor-pointer';
+
+            // Botón Luz Derecha
+            const btnRL = document.getElementById('btn-right-light');
+            btnRL.className = gameState.rightLight
+                ? 'panel-btn px-2.5 py-2 sm:px-3 sm:py-2.5 rounded-lg bg-amber-600 text-white border border-amber-300 text-xs font-bold cursor-pointer shadow-[0_0_12px_rgba(245,158,11,0.7)]'
+                : 'panel-btn px-2.5 py-2 sm:px-3 sm:py-2.5 rounded-lg bg-zinc-800 text-zinc-200 border border-zinc-600 text-xs font-bold cursor-pointer';
+
+            // Botón Ducto
+            const btnVent = document.getElementById('btn-vent-seal');
+            btnVent.className = gameState.ventSealed
+                ? 'panel-btn px-2.5 py-2 sm:px-3 sm:py-2.5 rounded-lg bg-cyan-800 text-white border border-cyan-400 text-xs font-bold cursor-pointer shadow-[0_0_12px_rgba(6,182,212,0.7)]'
+                : 'panel-btn px-2.5 py-2 sm:px-3 sm:py-2.5 rounded-lg bg-zinc-800 text-zinc-200 border border-zinc-600 text-xs font-bold cursor-pointer';
+
+            // UI de Cámaras
+            const camUI = document.getElementById('camera-ui');
+            const hudMode = document.getElementById('hud-mode');
+            if (gameState.monitorOpen) {
+                camUI.classList.remove('hidden');
+                hudMode.innerText = 'SISTEMA DE VIGILANCIA';
+                document.getElementById('cam-label').innerText = cameraNames[gameState.currentCam];
+            } else {
+                camUI.classList.add('hidden');
+                hudMode.innerText = 'OFICINA DE SEGURIDAD';
+            }
+
+            // Resaltar cámara seleccionada
+            for (let i = 1; i <= 6; i++) {
+                const btn = document.getElementById(`btn-cam-${i}`);
+                if (btn) {
+                    if (i === gameState.currentCam) {
+                        btn.className = 'cam-btn p-2 text-xs font-bold rounded border border-emerald-400 bg-emerald-900 text-white cursor-pointer';
+                    } else {
+                        btn.className = 'cam-btn p-2 text-xs font-bold rounded border border-zinc-700 bg-zinc-900 text-zinc-300 hover:border-zinc-500 cursor-pointer';
+                    }
+                }
+            }
+        }
+
+        /**
+         * LÓGICA DE IA DE ANIMATRÓNICOS, TIEMPO Y ENERGÍA
+         */
+        function updateGame(dt) {
+            if (!gameState.active) return;
+
+            // Si hay jumpscare activo
+            if (gameState.jumpscare) {
+                gameState.jumpscareTimer -= dt;
+                if (gameState.jumpscareTimer <= 0) {
+                    gameState.active = false;
+                    document.getElementById('game-container').classList.remove('jumpscare-active');
+                    document.getElementById('gameover-screen').classList.remove('hidden');
+                }
+                return;
+            }
+
+            // Enfriamiento del señuelo de audio
+            if (gameState.lureCooldown > 0) {
+                gameState.lureCooldown = Math.max(0, gameState.lureCooldown - dt);
+                const lureBtn = document.getElementById('audio-lure-btn');
+                if (gameState.lureCooldown > 0) {
+                    lureBtn.innerText = `⏳ ESPERA (${Math.ceil(gameState.lureCooldown)}s)`;
+                    lureBtn.classList.add('opacity-50');
+                } else {
+                    lureBtn.innerText = '🔊 REPRODUCIR AUDIO (DISTRACCIÓN)';
+                    lureBtn.classList.remove('opacity-50');
+                }
+            }
+
+            // Avanzar reloj (1 hora = 45 segundos reales -> 6 horas = 4.5 minutos)
+            gameState.timeMinutes += (dt / 45) * 60;
+            const hour = Math.floor(gameState.timeMinutes / 60);
+            const displayHour = hour === 0 ? 12 : hour;
+            document.getElementById('hud-time').innerText = `${displayHour}:00 AM`;
+
+            // Victoria a las 6:00 AM
+            if (hour >= 6) {
+                gameState.active = false;
+                audio.stopAmbient();
+                document.getElementById('victory-screen').classList.remove('hidden');
+                return;
+            }
+
+            // Rotación del ventilador y parpadeo de luces
+            gameState.fanAngle += dt * 18;
+            if (Math.random() < 0.04) {
+                gameState.flickerAlpha = Math.random() * 0.25;
+            } else {
+                gameState.flickerAlpha *= 0.85;
+            }
+
+            // Consumo de energía
+            if (!gameState.powerOut) {
+                let usageLevel = 1;
+                if (gameState.leftDoor) usageLevel++;
+                if (gameState.rightDoor) usageLevel++;
+                if (gameState.ventSealed) usageLevel++;
+                if (gameState.leftLight || gameState.rightLight) usageLevel++;
+                if (gameState.monitorOpen) usageLevel++;
+
+                // Drenaje por segundo según nivel de uso
+                const drainRate = 0.22 * usageLevel;
+                gameState.power = Math.max(0, gameState.power - drainRate * dt);
+
+                updatePowerHUD(usageLevel);
+
+                if (gameState.power <= 0) {
+                    triggerPowerOutage();
+                }
+            } else {
+                // Apagón total: cuenta regresiva antes del ataque
+                gameState.powerOutTimer -= dt;
+                if (gameState.powerOutTimer <= 0) {
+                    triggerJumpscare('bear', 'TE QUEDASTE SIN ENERGÍA EN LA OSCURIDAD');
+                }
+                return;
+            }
+
+            // Actualizar IA de los 3 animatrónicos
+            updateAnimatronicsAI(dt);
+        }
+
+        function updatePowerHUD(usageLevel) {
+            const p = Math.ceil(gameState.power);
+            const powerText = document.getElementById('power-text');
+            const powerBar = document.getElementById('power-bar');
+            powerText.innerText = `${p}%`;
+            powerBar.style.width = `${p}%`;
+
+            if (p > 50) {
+                powerText.className = 'text-lg sm:text-2xl font-bold text-emerald-400';
+                powerBar.className = 'h-full bg-emerald-500 transition-all duration-300';
+            } else if (p > 20) {
+                powerText.className = 'text-lg sm:text-2xl font-bold text-amber-400';
+                powerBar.className = 'h-full bg-amber-500 transition-all duration-300';
+            } else {
+                powerText.className = 'text-lg sm:text-2xl font-bold text-red-500 danger-blink';
+                powerBar.className = 'h-full bg-red-600 transition-all duration-300';
+            }
+
+            // Barras de uso
+            const bars = document.getElementById('usage-bars').children;
+            for (let i = 0; i < bars.length; i++) {
+                if (i < usageLevel) {
+                    if (usageLevel <= 2) bars[i].className = 'w-3 h-3 rounded-sm bg-emerald-500';
+                    else if (usageLevel === 3) bars[i].className = 'w-3 h-3 rounded-sm bg-amber-400';
+                    else bars[i].className = 'w-3 h-3 rounded-sm bg-red-600';
+                } else {
+                    bars[i].className = 'w-3 h-3 rounded-sm bg-zinc-800';
+                }
+            }
+        }
+
+        function triggerPowerOutage() {
+            gameState.powerOut = true;
+            gameState.powerOutTimer = 6.5; // 6.5 segundos de terror a oscuras
+            gameState.leftDoor = false;
+            gameState.rightDoor = false;
+            gameState.leftLight = false;
+            gameState.rightLight = false;
+            gameState.ventSealed = false;
+            gameState.monitorOpen = false;
+            audio.playPowerOut();
+            updateUIButtons();
+        }
+
+        function updateAnimatronicsAI(dt) {
+            const { bear, fox, stalker } = gameState.animatronics;
+            const hourBonus = 1 + (gameState.timeMinutes / 360) * 0.6;
+
+            // 1. IGNITED BEAR (Ruta: CAM 1 -> CAM 2 -> CAM 3 -> Puerta Izquierda)
+            bear.progress += bear.aggression * hourBonus * dt;
+            if (bear.progress >= 28) {
+                bear.progress = 0;
+                if (bear.cam === 1) { bear.cam = 2; audio.playFootsteps(); }
+                else if (bear.cam === 2) { bear.cam = 3; audio.playFootsteps(); }
+                else if (bear.cam === 3) { bear.cam = 'leftDoor'; audio.playFootsteps(); }
+                else if (bear.cam === 'leftDoor') {
+                    if (gameState.leftDoor) {
+                        // Bloqueado por la puerta izquierda
+                        audio.playDoorSlam();
+                        bear.cam = 2;
+                    } else {
+                        triggerJumpscare('bear', 'IGNITED BEAR ENTRÓ POR LA PUERTA IZQUIERDA');
+                        return;
+                    }
+                }
+            }
+
+            // 2. NIGHTMARE FOX (Ruta rápida: CAM 1 -> CAM 2 -> CAM 4 -> Puerta Derecha)
+            fox.progress += fox.aggression * hourBonus * dt;
+            if (fox.progress >= 25) {
+                fox.progress = 0;
+                if (fox.cam === 1) { fox.cam = 2; }
+                else if (fox.cam === 2) { fox.cam = 4; audio.playFootsteps(); }
+                else if (fox.cam === 4) { fox.cam = 'rightDoor'; audio.playFootsteps(); }
+                else if (fox.cam === 'rightDoor') {
+                    if (gameState.rightDoor) {
+                        // Golpea la puerta derecha y retrocede
+                        audio.playDoorSlam();
+                        gameState.power = Math.max(0, gameState.power - 3); // Drena 3% al golpear
+                        fox.cam = 1;
+                    } else {
+                        triggerJumpscare('fox', 'NIGHTMARE FOX CORRIÓ POR EL PASILLO DERECHO');
+                        return;
+                    }
+                }
+            }
+
+            // 3. EL ACECHADOR (Ruta ducto: CAM 5 -> CAM 6 -> Ducto Central)
+            stalker.progress += stalker.aggression * hourBonus * dt;
+            if (stalker.progress >= 30) {
+                stalker.progress = 0;
+                if (stalker.cam === 5) { stalker.cam = 6; audio.playVentClang(); }
+                else if (stalker.cam === 6) { stalker.cam = 'vent'; audio.playVentClang(); }
+                else if (stalker.cam === 'vent') {
+                    if (gameState.ventSealed) {
+                        audio.playVentClang();
+                        stalker.cam = 5;
+                    } else {
+                        triggerJumpscare('stalker', 'EL ACECHADOR SALIÓ DEL DUCTO DE VENTILACIÓN');
+                        return;
+                    }
+                }
+            }
+
+            // Mostrar alerta de peligro si alguno está en la puerta o ducto
+            const warningEl = document.getElementById('hud-warning');
+            if (bear.cam === 'leftDoor' || fox.cam === 'rightDoor' || stalker.cam === 'vent') {
+                warningEl.classList.remove('hidden');
+            } else {
+                warningEl.classList.add('hidden');
+            }
+        }
+
+        function triggerJumpscare(who, reason) {
+            gameState.jumpscare = who;
+            gameState.jumpscareTimer = 1.3;
+            gameState.monitorOpen = false;
+            updateUIButtons();
+            audio.playJumpscare();
+            document.getElementById('death-reason').innerText = reason;
+            document.getElementById('game-container').classList.add('jumpscare-active');
+        }
+
+        /**
+         * RENDERIZADO GRÁFICO PROCEDURAL EN CANVAS
+         */
+        function drawGame() {
+            const w = canvas.width;
+            const h = canvas.height;
+            ctx.clearRect(0, 0, w, h);
+
+            // Si hay Jumpscare, dibujar rostro monstruoso en primer plano
+            if (gameState.jumpscare) {
+                drawJumpscareFace(w, h, gameState.jumpscare);
+                return;
+            }
+
+            // Si está abierto el monitor de cámaras
+            if (gameState.monitorOpen) {
+                drawCameraFeed(w, h);
+                return;
+            }
+
+            // Vista principal de la oficina de seguridad
+            drawOfficeView(w, h);
+        }
+
+        function drawOfficeView(w, h) {
+            // Fondo de la oficina (paredes oscuras y sucias)
+            const wallGrad = ctx.createRadialGradient(w * 0.5, h * 0.4, 50, w * 0.5, h * 0.5, w * 0.75);
+            if (gameState.powerOut) {
+                wallGrad.addColorStop(0, '#070709');
+                wallGrad.addColorStop(1, '#000000');
+            } else {
+                wallGrad.addColorStop(0, '#1e221e');
+                wallGrad.addColorStop(0.6, '#0d0f0d');
+                wallGrad.addColorStop(1, '#030303');
+            }
+            ctx.fillStyle = wallGrad;
+            ctx.fillRect(0, 0, w, h);
+
+            // Azulejos estilo pizzería en la pared trasera
+            if (!gameState.powerOut) {
+                const tileY = h * 0.48;
+                const tileSize = 26;
+                for (let x = 0; x < w; x += tileSize) {
+                    ctx.fillStyle = (Math.floor(x / tileSize) % 2 === 0) ? '#141414' : '#3a1212';
+                    ctx.fillRect(x, tileY, tileSize, 16);
+                    ctx.fillStyle = (Math.floor(x / tileSize) % 2 === 0) ? '#3a1212' : '#141414';
+                    ctx.fillRect(x, tileY + 16, tileSize, 16);
+                }
+
+                // Cartel oxidado en la pared
+                ctx.fillStyle = '#18181b';
+                ctx.fillRect(w * 0.34, h * 0.18, w * 0.32, h * 0.14);
+                ctx.strokeStyle = '#7f1d1d';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(w * 0.34, h * 0.18, w * 0.32, h * 0.14);
+                ctx.fillStyle = '#dc2626';
+                ctx.font = `bold ${Math.max(12, w * 0.015)}px "Share Tech Mono", monospace`;
+                ctx.textAlign = 'center';
+                ctx.fillText("FAZBEAR'S FRIGHT", w * 0.5, h * 0.24);
+                ctx.fillStyle = '#a1a1aa';
+                ctx.font = `${Math.max(9, w * 0.01)}px "Share Tech Mono", monospace`;
+                ctx.fillText("ATRACCIÓN DE HORROR - TURNO NOCTURNO", w * 0.5, h * 0.28);
+            }
+
+            // DUCTO DE VENTILACIÓN CENTRAL (PARED)
+            const ventW = Math.min(220, w * 0.22);
+            const ventH = Math.min(130, h * 0.18);
+            const ventX = w * 0.5 - ventW / 2;
+            const ventY = h * 0.35;
+
+            ctx.fillStyle = '#050505';
+            ctx.fillRect(ventX, ventY, ventW, ventH);
+            ctx.strokeStyle = '#3f3f46';
+            ctx.lineWidth = 5;
+            ctx.strokeRect(ventX, ventY, ventW, ventH);
+
+            // Si El Acechador está en el ducto, mostrar sus ojos brillantes en la oscuridad
+            if (gameState.animatronics.stalker.cam === 'vent' && !gameState.ventSealed) {
+                ctx.fillStyle = '#10b981';
+                ctx.shadowColor = '#10b981';
+                ctx.shadowBlur = 15;
+                ctx.beginPath();
+                ctx.arc(ventX + ventW * 0.38, ventY + ventH * 0.5, 5, 0, Math.PI * 2);
+                ctx.arc(ventX + ventW * 0.62, ventY + ventH * 0.5, 5, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+
+            // Rejillas o compuerta sellada del ducto
+            if (gameState.ventSealed) {
+                ctx.fillStyle = '#1e293b';
+                ctx.fillRect(ventX, ventY, ventW, ventH);
+                ctx.strokeStyle = '#06b6d4';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(ventX + 4, ventY + 4, ventW - 8, ventH - 8);
+                ctx.fillStyle = '#22d3ee';
+                ctx.font = 'bold 12px monospace';
+                ctx.textAlign = 'center';
+                ctx.fillText('DUCTO SELLADO', w * 0.5, ventY + ventH * 0.55);
+            } else {
+                ctx.strokeStyle = '#27272a';
+                ctx.lineWidth = 3;
+                for (let i = 1; i < 5; i++) {
+                    const gy = ventY + (ventH / 5) * i;
+                    ctx.beginPath();
+                    ctx.moveTo(ventX, gy);
+                    ctx.lineTo(ventX + ventW, gy);
+                    ctx.stroke();
+                }
+            }
+
+            // MARCO DE PUERTA IZQUIERDA
+            const doorW = Math.min(180, w * 0.18);
+            const doorH = h * 0.68;
+            const doorY = h * 0.16;
+            const leftX = w * 0.05;
+
+            drawDoorway(leftX, doorY, doorW, doorH, gameState.leftLight, gameState.leftDoor, gameState.animatronics.bear.cam === 'leftDoor', 'bear');
+
+            // MARCO DE PUERTA DERECHA
+            const rightX = w - w * 0.05 - doorW;
+            drawDoorway(rightX, doorY, doorW, doorH, gameState.rightLight, gameState.rightDoor, gameState.animatronics.fox.cam === 'rightDoor', 'fox');
+
+            // ESCRITORIO DE SEGURIDAD EN PRIMER PLANO
+            const deskY = h * 0.68;
+            const deskGrad = ctx.createLinearGradient(0, deskY, 0, h);
+            deskGrad.addColorStop(0, gameState.powerOut ? '#09090b' : '#27272a');
+            deskGrad.addColorStop(1, '#09090b');
+            ctx.fillStyle = deskGrad;
+            ctx.beginPath();
+            ctx.moveTo(w * 0.15, deskY);
+            ctx.lineTo(w * 0.85, deskY);
+            ctx.lineTo(w * 0.95, h);
+            ctx.lineTo(w * 0.05, h);
+            ctx.closePath();
+            ctx.fill();
+            ctx.strokeStyle = '#3f3f46';
+            ctx.lineWidth = 2;
+            ctx.stroke();
+
+            // VENTILADOR DE ESCRITORIO ANIMADO
+            const fanX = w * 0.63;
+            const fanY = deskY - 28;
+            ctx.fillStyle = '#18181b';
+            ctx.fillRect(fanX - 18, deskY - 6, 36, 8);
+            ctx.fillRect(fanX - 4, fanY, 8, 28);
+            ctx.strokeStyle = '#52525b';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(fanX, fanY, 24, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Aspas girando
+            ctx.save();
+            ctx.translate(fanX, fanY);
+            ctx.rotate(gameState.fanAngle);
+            ctx.fillStyle = '#71717a';
+            for (let i = 0; i < 3; i++) {
+                ctx.rotate((Math.PI * 2) / 3);
+                ctx.fillRect(-3, -20, 6, 20);
+            }
+            ctx.restore();
+
+            // MONITOR CRT EN EL ESCRITORIO
+            const monX = w * 0.34;
+            const monY = deskY - 58;
+            ctx.fillStyle = '#18181b';
+            ctx.fillRect(monX, monY, 95, 62);
+            ctx.strokeStyle = '#3f3f46';
+            ctx.strokeRect(monX, monY, 95, 62);
+            ctx.fillStyle = gameState.powerOut ? '#000' : '#064e3b';
+            ctx.fillRect(monX + 6, monY + 6, 83, 46);
+
+            // Parpadeo de luz ambiental
+            if (gameState.flickerAlpha > 0.01 && !gameState.powerOut) {
+                ctx.fillStyle = `rgba(0, 0, 0, ${gameState.flickerAlpha})`;
+                ctx.fillRect(0, 0, w, h);
+            }
+
+            // Ojos brillantes en la oscuridad cuando se va la luz
+            if (gameState.powerOut && Math.sin(performance.now() * 0.015) > 0) {
+                ctx.fillStyle = '#ef4444';
+                ctx.shadowColor = '#ef4444';
+                ctx.shadowBlur = 20;
+                ctx.beginPath();
+                ctx.arc(leftX + doorW * 0.42, doorY + doorH * 0.35, 6, 0, Math.PI * 2);
+                ctx.arc(leftX + doorW * 0.58, doorY + doorH * 0.35, 6, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.shadowBlur = 0;
+            }
+        }
+
+        function drawDoorway(x, y, w, h, lightOn, doorClosed, enemyPresent, enemyType) {
+            // Interior del pasillo
+            ctx.fillStyle = lightOn ? '#3f3f2e' : '#020202';
+            ctx.fillRect(x, y, w, h);
+
+            // Si la luz está encendida y el animatrónico está en la puerta, dibujarlo
+            if (lightOn && enemyPresent) {
+                drawAnimatronicSilhouette(x + w * 0.5, y + h * 0.45, w * 0.75, enemyType, true);
+            }
+
+            // Puerta blindada metálica si está cerrada
+            if (doorClosed) {
+                const doorGrad = ctx.createLinearGradient(x, y, x + w, y);
+                doorGrad.addColorStop(0, '#27272a');
+                doorGrad.addColorStop(0.5, '#52525b');
+                doorGrad.addColorStop(1, '#18181b');
+                ctx.fillStyle = doorGrad;
+                ctx.fillRect(x, y, w, h);
+
+                // Franjas de peligro amarillas y negras
+                ctx.fillStyle = '#eab308';
+                ctx.fillRect(x, y + h - 22, w, 14);
+                ctx.fillStyle = '#09090b';
+                for (let sx = x; sx < x + w - 10; sx += 20) {
+                    ctx.fillRect(sx, y + h - 22, 10, 14);
+                }
+            }
+
+            // Marco metálico
+            ctx.strokeStyle = '#3f3f46';
+            ctx.lineWidth = 6;
+            ctx.strokeRect(x, y, w, h);
+        }
+
+        function drawCameraFeed(w, h) {
+            // Fondo verde oscuro tipo visión nocturna CCTV
+            ctx.fillStyle = '#04120a';
+            ctx.fillRect(0, 0, w, h);
+
+            // Dibujar arquitectura básica de la sala según la cámara
+            ctx.strokeStyle = '#065f46';
+            ctx.lineWidth = 2;
+            ctx.strokeRect(w * 0.1, h * 0.15, w * 0.8, h * 0.7);
+
+            // Líneas de perspectiva
+            ctx.beginPath();
+            ctx.moveTo(w * 0.1, h * 0.15);
+            ctx.lineTo(w * 0.25, h * 0.3);
+            ctx.moveTo(w * 0.9, h * 0.15);
+            ctx.lineTo(w * 0.75, h * 0.3);
+            ctx.moveTo(w * 0.1, h * 0.85);
+            ctx.lineTo(w * 0.25, h * 0.7);
+            ctx.moveTo(w * 0.9, h * 0.85);
+            ctx.lineTo(w * 0.75, h * 0.7);
+            ctx.stroke();
+
+            // Verificar qué animatrónicos están en la cámara actual
+            const { bear, fox, stalker } = gameState.animatronics;
+            if (bear.cam === gameState.currentCam) {
+                drawAnimatronicSilhouette(w * 0.42, h * 0.5, 160, 'bear', false);
+            }
+            if (fox.cam === gameState.currentCam) {
+                drawAnimatronicSilhouette(w * 0.62, h * 0.52, 155, 'fox', false);
+            }
+            if (stalker.cam === gameState.currentCam) {
+                drawAnimatronicSilhouette(w * 0.5, h * 0.55, 150, 'stalker', false);
+            }
+
+            // Ruido estático granuloso de cámara
+            ctx.fillStyle = 'rgba(16, 185, 129, 0.08)';
+            for (let i = 0; i < 180; i++) {
+                const rx = Math.random() * w;
+                const ry = Math.random() * h;
+                ctx.fillRect(rx, ry, Math.random() * 25 + 2, 2);
+            }
+        }
+
+        /**
+         * DIBUJO PROCEDURAL DE LOS ANIMATRÓNICOS TERRORÍFICOS
+         */
+        function drawAnimatronicSilhouette(cx, cy, size, type, isLit) {
+            ctx.save();
+            ctx.translate(cx, cy);
+
+            // Cuerpo y cabeza desgastada
+            ctx.fillStyle = isLit ? '#1c1917' : '#022c22';
+            ctx.beginPath();
+            ctx.arc(0, -size * 0.15, size * 0.32, 0, Math.PI * 2); // Cabeza
+            ctx.fill();
+
+            ctx.fillRect(-size * 0.38, size * 0.15, size * 0.76, size * 0.65); // Torso
+
+            if (type === 'bear') {
+                // Orejas de oso y sombrero roto
+                ctx.beginPath();
+                ctx.arc(-size * 0.28, -size * 0.42, size * 0.12, 0, Math.PI * 2);
+                ctx.arc(size * 0.28, -size * 0.42, size * 0.12, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.fillRect(-size * 0.12, -size * 0.62, size * 0.24, size * 0.18);
+            } else if (type === 'fox') {
+                // Orejas puntiagudas y hocico largo
+                ctx.beginPath();
+                ctx.moveTo(-size * 0.25, -size * 0.35);
+                ctx.lineTo(-size * 0.38, -size * 0.65);
+                ctx.lineTo(-size * 0.08, -size * 0.42);
+                ctx.moveTo(size * 0.25, -size * 0.35);
+                ctx.lineTo(size * 0.38, -size * 0.65);
+                ctx.lineTo(size * 0.08, -size * 0.42);
+                ctx.fill();
+            } else if (type === 'stalker') {
+                // Máscara alargada con lágrimas oscuras
+                ctx.strokeStyle = '#10b981';
+                ctx.lineWidth = 3;
+                ctx.strokeRect(-size * 0.22, -size * 0.35, size * 0.44, size * 0.45);
+            }
+
+            // Ojos brillantes y mandíbula con dientes afilados
+            ctx.fillStyle = type === 'bear' ? '#ef4444' : (type === 'fox' ? '#f59e0b' : '#10b981');
+            ctx.shadowColor = ctx.fillStyle;
+            ctx.shadowBlur = 18;
+            ctx.beginPath();
+            ctx.arc(-size * 0.12, -size * 0.18, size * 0.045, 0, Math.PI * 2);
+            ctx.arc(size * 0.12, -size * 0.18, size * 0.045, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+
+            // Boca abierta con dientes
+            ctx.fillStyle = '#000000';
+            ctx.fillRect(-size * 0.16, -size * 0.04, size * 0.32, size * 0.12);
+            ctx.fillStyle = '#e4e4e7';
+            for (let tx = -size * 0.14; tx <= size * 0.12; tx += size * 0.05) {
+                ctx.fillRect(tx, -size * 0.04, size * 0.025, size * 0.04);
+                ctx.fillRect(tx, size * 0.04, size * 0.025, size * 0.04);
+            }
+
+            ctx.restore();
+        }
+
+        function drawJumpscareFace(w, h, type) {
+            // Fondo estroboscópico rojo y negro
+            ctx.fillStyle = Math.random() > 0.5 ? '#450a0a' : '#000000';
+            ctx.fillRect(0, 0, w, h);
+
+            const cx = w * 0.5 + (Math.random() - 0.5) * 40;
+            const cy = h * 0.5 + (Math.random() - 0.5) * 40;
+            const scale = Math.min(w, h) * 0.65;
+
+            ctx.save();
+            ctx.translate(cx, cy);
+
+            // Cráneo endoesqueleto gigantesco
+            ctx.fillStyle = type === 'bear' ? '#291d18' : (type === 'fox' ? '#451a1a' : '#e4e4e7');
+            ctx.beginPath();
+            ctx.arc(0, 0, scale * 0.55, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Cuencas oculares negras y pupilas brillantes
+            ctx.fillStyle = '#000000';
+            ctx.beginPath();
+            ctx.arc(-scale * 0.2, -scale * 0.12, scale * 0.14, 0, Math.PI * 2);
+            ctx.arc(scale * 0.2, -scale * 0.12, scale * 0.14, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.fillStyle = '#ff0000';
+            ctx.shadowColor = '#ff0000';
+            ctx.shadowBlur = 30;
+            ctx.beginPath();
+            ctx.arc(-scale * 0.2, -scale * 0.12, scale * 0.05, 0, Math.PI * 2);
+            ctx.arc(scale * 0.2, -scale * 0.12, scale * 0.05, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.shadowBlur = 0;
+
+            // Mandíbula desencajada gritando
+            ctx.fillStyle = '#09090b';
+            ctx.fillRect(-scale * 0.28, scale * 0.12, scale * 0.56, scale * 0.34);
+
+            // Dientes afilados
+            ctx.fillStyle = '#fafafa';
+            for (let i = -5; i <= 5; i++) {
+                const dx = i * (scale * 0.048);
+                ctx.beginPath();
+                ctx.moveTo(dx - 8, scale * 0.12);
+                ctx.lineTo(dx, scale * 0.24);
+                ctx.lineTo(dx + 8, scale * 0.12);
+                ctx.fill();
+
+                ctx.beginPath();
+                ctx.moveTo(dx - 8, scale * 0.46);
+                ctx.lineTo(dx, scale * 0.34);
+                ctx.lineTo(dx + 8, scale * 0.46);
+                ctx.fill();
+            }
+
+            ctx.restore();
+        }
+
+        /**
+         * BUCLE PRINCIPAL DEL JUEGO
+         */
+        function gameLoop(timestamp) {
+            const dt = Math.min(0.1, (timestamp - lastTimestamp) / 1000);
+            lastTimestamp = timestamp;
+
+            updateGame(dt);
+            drawGame();
+
+            if (gameState.active) {
+                animationFrameId = requestAnimationFrame(gameLoop);
+            }
+        }
+    </script>
+</body>
+</html>
