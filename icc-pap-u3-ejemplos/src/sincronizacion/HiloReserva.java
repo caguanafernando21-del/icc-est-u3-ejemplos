@@ -1,4 +1,4 @@
-package sincronisacion;
+package sincronizacion;
 //tiene acceso al recurso compartido
 public class HiloReserva extends Thread {
     private final Reserva reserva;

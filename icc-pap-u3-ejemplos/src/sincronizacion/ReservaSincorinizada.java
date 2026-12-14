@@ -1,4 +1,4 @@
-package sincronisacion;
+package sincronizacion;
 
 public class ReservaSincorinizada extends Reserva{
 

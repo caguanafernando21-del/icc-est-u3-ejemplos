@@ -1,4 +1,4 @@
-package sincronisacion;
+package sincronizacion;
 
 public class ReservaMonito extends Reserva {
 
@@ -20,7 +20,6 @@ public class ReservaMonito extends Reserva {
         
         synchronized(monitor){
             if(disponibles > 0){
-
                 System.out.println(nombre + " -> Encuentra " + disponibles + " plazas");
 
                 simularProceso();
@@ -30,10 +29,7 @@ public class ReservaMonito extends Reserva {
             }
                 System.out.println(nombre + " -> no encontro plazas ");
                 return false;
-            }
-    
-    
-    
+            } 
     }
     private void simularProceso() {
         try {

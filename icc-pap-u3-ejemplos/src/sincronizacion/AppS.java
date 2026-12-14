@@ -1,4 +1,4 @@
-package sincronisacion;
+package sincronizacion;
 
 public class AppS {
     public static void main(String[] args) throws Exception {
